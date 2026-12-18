@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EduFruit - English Adventure</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #1e272e;
+      overflow: hidden;
+    }
+
+    #app-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #4facfe 0%, #8fd3f4 65%, #b5f5ec 100%);
+      overflow: hidden;
+    }
+
+    /* Otomatis Landscape jika HP dipegang berdiri */
+    @media screen and (orientation: portrait) {
+      #app-container {
+        width: 100vh;
+        height: 100vw;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(90deg);
+      }
+    }
+
+    #app-container.shake { animation: screenShake 0.35s ease; }
+    @keyframes screenShake {
+      0%, 100% { margin-left: 0; }
+      25% { margin-left: -8px; }
+      50% { margin-left: 8px; }
+      75% { margin-left: -5px; }
+    }
+
+    .sunburst {
+      position: absolute;
+      top: -160px;
+      left: -160px;
+      width: 420px;
+      height: 420px;
+      background: repeating-conic-gradient(rgba(255,255,255,0.14) 0deg 15deg, transparent 15deg 30deg);
+      border-radius: 50%;
+      animation: spinSlow 35s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+    .sun-mascot {
+      position: absolute;
+      top: 8px;
+      left: 12px;
+      font-size: 2.6rem;
+      pointer-events: none;
+      filter: drop-shadow(0 0 10px rgba(255, 223, 0, 0.8));
+    }
+
+    .cloud {
+      position: absolute;
+      font-size: 3rem;
+      opacity: 0.85;
+      pointer-events: none;
+      animation: floatCloud 32s linear infinite;
+    }
+    .cloud-1 { top: 5%; left: -15%; }
+    .cloud-2 { top: 18%; left: -45%; font-size: 2.4rem; animation-duration: 42s; }
+    .cloud-3 { top: 10%; left: -75%; font-size: 2.8rem; animation-duration: 36s; }
+    @keyframes floatCloud { to { transform: translateX(130vw); } }
+
+    .hill { position: absolute; border-radius: 50% 50% 0 0; pointer-events: none; }
+    .hill-back { bottom: -40px; left: -10%; width: 75%; height: 130px; background: #7ed957; border-top: 5px solid #65c140; }
+    .hill-front { bottom: -45px; right: -10%; width: 80%; height: 120px; background: #5cb85c; border-top: 5px solid #489e48; }
+    .decor-left { position: absolute; bottom: 6px; left: 12px; font-size: 2rem; pointer-events: none; }
+    .decor-right { position: absolute; bottom: 6px; right: 12px; font-size: 2rem; pointer-events: none; }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px 10px;
+      z-index: 10;
+    }
+    .screen.active { display: flex; }
+    .game-screen { padding: 0; justify-content: flex-start; }
+
+    .top-bar {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      display: flex;
+      gap: 6px;
+      z-index: 20;
+    }
+
+    .hero-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .bouncing-fruits {
+      display: flex;
+      gap: 8px;
+      font-size: 1.4rem;
+      margin-bottom: -6px;
+      z-index: 3;
+    }
+    .bouncing-fruits span {
+      display: inline-block;
+      animation: fruitJump 1.4s ease-in-out infinite;
+      animation-delay: var(--d);
+    }
+    @keyframes fruitJump {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .wood-sign {
+      background: linear-gradient(180deg, #fffdf7 0%, #fff3d1 100%);
+      padding: 6px 26px;
+      border-radius: 20px;
+      border: 4px solid #ff9f1c;
+      box-shadow: 0 5px 0 #d97706;
+      text-align: center;
+    }
+    .game-title {
+      font-size: 1.9rem;
+      color: #ff595e;
+      text-shadow: 2px 2px 0 #ffca3a;
+      line-height: 1;
+      font-weight: 800;
+    }
+    .subtitle {
+      font-size: 0.78rem;
+      color: #1982c4;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .game-hub-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 820px;
+      position: relative;
+      z-index: 15;
+    }
+    .hub-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 8px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .hub-card:active { transform: scale(0.95); }
+
+    .card-red { border: 4px solid #ff595e; box-shadow: 0 5px 0 #c92a2e; }
+    .card-blue { border: 4px solid #1982c4; box-shadow: 0 5px 0 #115885; }
+    .card-yellow { border: 4px solid #ff9f1c; box-shadow: 0 5px 0 #c77708; }
+    .card-green { border: 4px solid #8ac926; box-shadow: 0 5px 0 #5e8f13; }
+
+    .hub-icon { font-size: 2rem; margin-bottom: 2px; }
+    .hub-card h3 { font-size: 0.98rem; color: #222; margin-bottom: 2px; }
+    .hub-card p { font-size: 0.72rem; color: #666; line-height: 1.15; margin-bottom: 5px; }
+    .hub-tag {
+      background: #f1f2f6;
+      color: #333;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 14px;
+    }
+
+    .home-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 15;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 40px;
+      padding: 7px 18px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.1s;
+      position: relative;
+      z-index: 15;
+    }
+    .btn:active { transform: translateY(3px); }
+
+    .btn-dictionary {
+      background: linear-gradient(180deg, #9b5de5 0%, #7b2cbf 100%);
+      border: 2px solid #fff;
+      box-shadow: 0 4px 0 #5a189a;
+    }
+    .btn-primary { background: #ff595e; box-shadow: 0 5px 0 #c92a2e; }
+    .btn-secondary { background: #1982c4; box-shadow: 0 5px 0 #115885; }
+    .btn-small { padding: 6px 14px; font-size: 0.82rem; background: #ff9f1c; box-shadow: 0 3px 0 #c77708; }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: #ffca3a;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #d4a017;
+    }
+    .icon-btn.small { width: 34px; height: 34px; font-size: 0.95rem; }
+
+    .creator-badge {
+      background: rgba(255, 255, 255, 0.92);
+      color: #2d6a4f;
+      padding: 5px 12px;
+      border-radius: 16px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 2px solid #8ac926;
+      cursor: pointer;
+    }
+
+    .header-nav {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 15;
+      flex-shrink: 0;
+    }
+    .header-nav h2 { color: #fff; font-size: 1.25rem; text-shadow: 2px 2px 0 #1982c4; }
+    .nav-right-group { display: flex; align-items: center; gap: 6px; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 680px;
+      margin: auto 0;
+    }
+    .fruit-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 8px;
+      text-align: center;
+      border: 3px solid #ffca3a;
+      box-shadow: 0 4px 0 #e0a800;
+      cursor: pointer;
+    }
+    .fruit-card:active { transform: scale(0.93); }
+    .fruit-card .emoji { font-size: 2.3rem; }
+    .fruit-card .name { font-size: 1rem; font-weight: 700; color: #333; margin-top: 2px; }
+
+    .hud {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      z-index: 20;
+    }
+    .hud-left, .hud-right { display: flex; align-items: center; gap: 6px; }
+    .hud-box {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 4px 12px;
+      border-radius: 24px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #333;
+      border: 2px solid #ff9f1c;
+    }
+    .hud-box.timer-danger {
+      background: #ff595e;
+      color: #fff;
+      border-color: #fff;
+      animation: pulseWarn 0.6s infinite alternate;
+    }
+    @keyframes pulseWarn {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    .mission-banner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ff595e;
+      color: #fff;
+      padding: 4px 14px;
+      border-radius: 30px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: 3px solid #fff;
+      box-shadow: 0 4px 0 #b32430;
+    }
+    .banner-blue { background: #1982c4; box-shadow: 0 4px 0 #115885; }
+    .repeat-btn {
+      background: #ffca3a;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .target-emoji { font-size: 1.3rem; }
+
+    #catch-area, #pop-area {
+      position: relative;
+      width: 100%;
+      height: calc(100% - 54px);
+      flex: 1;
+      touch-action: none;
+      overflow: hidden;
+    }
+    .basket {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 3.6rem;
+      line-height: 1;
+      cursor: grab;
+      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.28));
+      z-index: 12;
+    }
+    .falling-item {
+      position: absolute;
+      font-size: 2.5rem;
+      line-height: 1;
+      pointer-events: none;
+      z-index: 11;
+    }
+
+    .balloon-item {
+      position: absolute;
+      width: 74px;
+      height: 86px;
+      border-radius: 50% 50% 48% 48%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.5rem;
+      cursor: pointer;
+      border: 3px solid rgba(255,255,255,0.85);
+      box-shadow: inset -6px -8px 12px rgba(0,0,0,0.15), 0 6px 10px rgba(0,0,0,0.2);
+    }
+    .balloon-item::after {
+      content: '';
+      position: absolute;
+      bottom: -18px;
+      width: 2px;
+      height: 18px;
+      background: #fff;
+    }
+
+    .spell-board {
+      background: rgba(255, 255, 255, 0.94);
+      padding: 12px 20px;
+      border-radius: 22px;
+      border: 4px solid #ff9f1c;
+      box-shadow: 0 6px 0 #c77708;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin: auto 0;
+      max-width: 620px;
+      width: 92%;
+    }
+    .spell-fruit-box { display: flex; align-items: center; gap: 14px; }
+    .spell-emoji { font-size: 3.4rem; }
+    .btn-hint { background: #1982c4; box-shadow: 0 3px 0 #115885; }
+    .btn-clear { background: #ff595e; box-shadow: 0 3px 0 #c92a2e; }
+
+    .spell-slots, .spell-letters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .letter-slot {
+      width: 36px;
+      height: 40px;
+      border-radius: 10px;
+      border: 2px dashed #1982c4;
+      background: #eef8ff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #1982c4;
+    }
+    .letter-slot.filled {
+      border-style: solid;
+      background: #ffca3a;
+      color: #222;
+      border-color: #e0a800;
+    }
+    .letter-tile {
+      width: 38px;
+      height: 40px;
+      border-radius: 10px;
+      border: none;
+      background: #8ac926;
+      color: #fff;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #5e8f13;
+    }
+    .letter-tile:disabled { opacity: 0.3; transform: translateY(2px); }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 620px;
+      margin: auto 0;
+    }
+    .mem-card {
+      height: 66px;
+      background: linear-gradient(180deg, #ff9f1c 0%, #f77f00 100%);
+      border-radius: 14px;
+      border: 3px solid #fff;
+      box-shadow: 0 4px 0 #c77708;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+    }
+    .mem-card.flipped {
+      background: #fff;
+      color: #1982c4;
+      border-color: #1982c4;
+      box-shadow: 0 4px 0 #115885;
+      font-size: 1rem;
+    }
+    .mem-card.flipped.is-emoji { font-size: 2.1rem; }
+    .mem-card.matched {
+      background: #d8f3dc;
+      border-color: #52b788;
+      box-shadow: 0 3px 0 #2d6a4f;
+      cursor: default;
+    }
+
+    .floating-feedback {
+      position: absolute;
+      top: 24%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+      padding: 4px 16px;
+      border-radius: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 25;
+    }
+    .floating-feedback.show { opacity: 1; transform: translate(-50%, -65%) scale(1); }
+    .floating-feedback.good { background: #5cb85c; border: 2px solid #fff; }
+    .floating-feedback.bad { background: #ff4757; border: 2px solid #fff; }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 30;
+    }
+    .modal-card {
+      background: #fff;
+      padding: 16px 22px;
+      border-radius: 22px;
+      text-align: center;
+      border: 4px solid #ffca3a;
+      box-shadow: 0 6px 0 #d4a017;
+      max-width: 440px;
+      width: 90%;
+    }
+    .modal-card h2, .modal-card h3 { font-size: 1.45rem; color: #ff595e; margin-bottom: 6px; }
+    .stars { font-size: 1.8rem; margin-bottom: 4px; }
+    .final-score-label { font-size: 0.9rem; color: #666; }
+    .final-score { font-size: 2.4rem; font-weight: 700; color: #1982c4; margin-bottom: 10px; }
+    .modal-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+    .help-list {
+      text-align: left;
+      list-style: none;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: #444;
+      line-height: 1.5;
+    }
+    .creator-box {
+      background: #f8f9fa;
+      border: 2px dashed #8ac926;
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 12px;
+      color: #333;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+    .creator-avatar { font-size: 2.2rem; margin-bottom: 2px; }
+    .creator-name { font-size: 1.1rem; font-weight: 700; color: #1982c4; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Preload audio HTML5 agar stabil di Android WebView -->
+  <audio id="aud-apple" src="Apple.mp3" preload="auto"></audio>
+  <audio id="aud-banana" src="Banana.mp3" preload="auto"></audio>
+  <audio id="aud-orange" src="orange.mp3" preload="auto"></audio>
+  <audio id="aud-grape" src="grape.mp3" preload="auto"></audio>
+  <audio id="aud-watermelon" src="watermelon.mp3" preload="auto"></audio>
+  <audio id="aud-strawberry" src="strawberry.mp3" preload="auto"></audio>
+
+  <div id="app-container">
+    <div class="sunburst"></div>
+    <div class="sun-mascot">🌞</div>
+    <div class="cloud cloud-1">☁️</div>
+    <div class="cloud cloud-2">☁️</div>
+    <div class="cloud cloud-3">☁️</div>
+    <div class="hill hill-back"></div>
+    <div class="hill hill-front"></div>
+    <div class="decor-left">🌳🌻</div>
+    <div class="decor-right">🌷🌲</div>
+
+    <!-- 1. HALAMAN UTAMA -->
+    <section id="screen-home" class="screen active">
+      <div class="top-bar">
+        <button id="btn-sound" class="icon-btn" title="Music & Sound">🔊</button>
+        <button id="btn-help" class="icon-btn" title="How to Play">❓</button>
+        <button id="btn-about" class="icon-btn" title="About Creator">👩‍💻</button>
+      </div>
+
+      <div class="hero-header">
+        <div class="bouncing-fruits">
+          <span style="--d:0s">🍎</span>
+          <span style="--d:0.15s">🍌</span>
+          <span style="--d:0.3s">🍇</span>
+          <span style="--d:0.45s">🍊</span>
+          <span style="--d:0.6s">🍓</span>
+        </div>
+        <div class="wood-sign">
+          <h1 class="game-title">EduFruit</h1>
+          <p class="subtitle">🎧 Fun English Vocabulary Games for Kids!</p>
+        </div>
+      </div>
+
+      <div class="game-hub-grid">
+        <div class="hub-card card-red" id="open-catch">
+          <div class="hub-icon">🧺</div>
+          <h3>Fruit Catch</h3>
+          <p>Listen & Catch (💣)</p>
+          <span class="hub-tag">LISTENING</span>
+        </div>
+
+        <div class="hub-card card-blue" id="open-pop">
+          <div class="hub-icon">🎈</div>
+          <h3>Fruit Pop</h3>
+          <p>Pop the Matching Balloon!</p>
+          <span class="hub-tag">READING</span>
+        </div>
+
+        <div class="hub-card card-yellow" id="open-spell">
+          <div class="hub-icon">🔤</div>
+          <h3>Fruit Spell</h3>
+          <p>Arrange the English Letters</p>
+          <span class="hub-tag">SPELLING</span>
+        </div>
+
+        <div class="hub-card card-green" id="open-memory">
+          <div class="hub-icon">🃏</div>
+          <h3>Memory Match</h3>
+          <p>Pair Fruit & Word (⏱️)</p>
+          <span class="hub-tag">MEMORY</span>
+        </div>
+      </div>
+
+      <div class="home-footer">
+        <button id="btn-learn" class="btn btn-dictionary">📖 FRUIT DICTIONARY (TAP & LISTEN)</button>
+        <div id="badge-creator" class="creator-badge">ℹ️ Info</div>
+      </div>
+    </section>
+
+    <!-- 2. KAMUS BUAH -->
+    <section id="screen-learn" class="screen">
+      <div class="header-nav">
+        <button class="btn btn-small btn-back" data-target="screen-home">⬅ Home</button>
+        <h2>Tap a Fruit to Listen!</h2>
+        <div style="width:70px"></div>
+      </div>
+      <div id="fruit-cards-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- 3. GAME 1: FRUIT CATCH -->
+    <section id="screen-catch" class="screen game-screen">
+      <div class="hud">
+        <div class="hud-left">
+          <button class="icon-btn small btn-back" data-target="screen-home" title="Home">🏠</button>
+          <div class="hud-box">⭐ <span id="catch-score">0</span></div>
+        </div>
+
+        <div class="mission-banner">
+          <button id="btn-repeat-catch" class="repeat-btn" title="Listen Again">🔊</button>
+          <span>Catch: <strong id="catch-target-name">APPLE</strong></span>
+          <span id="catch-target-emoji" class="target-emoji">🍎</span>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-box" id="catch-lives">❤️❤️❤️</div>
+          <button id="btn-pause-catch" class="icon-btn small">⏸️</button>
+        </div>
+      </div>
+
+      <div id="catch-area">
+        <div id="catch-feedback" class="floating-feedback"></div>
+        <div id="basket" class="basket">🧺</div>
+      </div>
+    </section>
+
+    <!-- 4. GAME 2: FRUIT POP -->
+    <section id="screen-pop" class="screen game-screen">
+      <div class="hud">
+        <div class="hud-left">
+          <button class="icon-btn small btn-back" data-target="screen-home">🏠</button>
+          <div class="hud-box">⭐ <span id="pop-score">0</span></div>
+        </div>
+
+        <div class="mission-banner banner-blue">
+          <button id="btn-repeat-pop" class="repeat-btn">🔊</button>
+          <span>Pop: <strong id="pop-target-word">BANANA</strong></span>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-box" id="pop-lives">❤️❤️❤️</div>
+        </div>
+      </div>
+
+      <div id="pop-area">
+        <div id="pop-feedback" class="floating-feedback"></div>
+      </div>
+    </section>
+
+    <!-- 5. GAME 3: FRUIT SPELL -->
+    <section id="screen-spell" class="screen">
+      <div class="header-nav">
+        <button class="btn btn-small btn-back" data-target="screen-home">⬅ Home</button>
+        <h2>Spell the Fruit!</h2>
+        <div class="hud-box">⭐ <span id="spell-score">0</span>/100</div>
+      </div>
+
+      <div class="spell-board">
+        <div class="spell-fruit-box">
+          <div id="spell-emoji" class="spell-emoji">🍎</div>
+          <button id="btn-spell-hint" class="btn btn-small btn-hint">🔊 Hear Word</button>
+        </div>
+        <div id="spell-slots" class="spell-slots"></div>
+        <div id="spell-letters" class="spell-letters"></div>
+        <div class="spell-actions">
+          <button id="btn-spell-clear" class="btn btn-small btn-clear">🔄 Reset Letters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. GAME 4: MEMORY MATCH -->
+    <section id="screen-memory" class="screen">
+      <div class="header-nav">
+        <button class="btn btn-small btn-back" data-target="screen-home">⬅ Home</button>
+        <h2>Match Picture & Word!</h2>
+        <div class="nav-right-group">
+          <div class="hud-box" id="memory-timer-box">⏱️ <span id="memory-timer">30</span>s</div>
+          <div class="hud-box">Pairs: <span id="memory-pairs">0</span>/6</div>
+        </div>
+      </div>
+      <div id="memory-feedback" class="floating-feedback"></div>
+      <div id="memory-grid" class="memory-grid"></div>
+    </section>
+
+    <!-- GAME OVER -->
+    <section id="screen-gameover" class="screen">
+      <div class="modal-card" style="margin:auto">
+        <h2 id="gameover-title">Awesome Job! 🎉</h2>
+        <div id="star-rating" class="stars">⭐⭐⭐</div>
+        <p class="final-score-label">Final Score</p>
+        <div id="final-score" class="final-score">0</div>
+        <div class="modal-buttons">
+          <button id="btn-replay" class="btn btn-primary">🔄 PLAY AGAIN</button>
+          <button class="btn btn-secondary btn-back" data-target="screen-home">🏠 MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- POPUP PANDUAN -->
+    <div id="modal-help" class="overlay hidden">
+      <div class="modal-card">
+        <h3>4 Fun Games Inside! 🎮</h3>
+        <ul class="help-list">
+          <li>🧺 <b>Fruit Catch:</b> Listen & catch target fruit (+20). Wrong fruit (-10), Bomb 💣 (-25 & -1 ❤️).</li>
+          <li>🎈 <b>Fruit Pop:</b> Read the English word & pop the matching fruit balloon!</li>
+          <li>🔤 <b>Fruit Spell:</b> Tap scrambled letters in order to spell the fruit name (Max Score: 100).</li>
+          <li>🃏 <b>Memory Match:</b> Match pairs before time runs out! Match (+5s), Wrong (-3s) (Max Score: 100).</li>
+        </ul>
+        <button id="btn-close-help" class="btn btn-primary">GOT IT!</button>
+      </div>
+    </div>
+
+    <!-- POPUP INFORMASI APLIKASI -->
+    <div id="modal-about" class="overlay hidden">
+      <div class="modal-card">
+        <h3>About EduFruit 🍎</h3>
+        <div class="creator-box">
+          <div class="creator-avatar">🎓</div>
+          <div class="creator-name">BY MUFIDA YULI ASTUTI</div>
+          <p><b>Pendidikan Teknologi Informasi (PTI)</b></p>
+          <p>Universitas Slamet Riyadi</p>
+          <p style="margin-top:6px; color:#555;">
+            Interactive English Vocabulary Learning Game designed for Elementary School Students.
+          </p>
+        </div>
+        <button id="btn-close-about" class="btn btn-primary">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FRUITS = [
+      { name: 'APPLE', emoji: '🍎' },
+      { name: 'BANANA', emoji: '🍌' },
+      { name: 'ORANGE', emoji: '🍊' },
+      { name: 'GRAPE', emoji: '🍇' },
+      { name: 'WATERMELON', emoji: '🍉' },
+      { name: 'STRAWBERRY', emoji: '🍓' }
+    ];
+    const BOMB_ITEM = { name: 'BOMB', emoji: '💣', isBomb: true };
+    const BALLOON_COLORS = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#a29bfe', '#fd79a8', '#55efc4'];
+
+    let soundEnabled = true;
+    let activeGameType = 'catch';
+    let currentScreenId = 'screen-home';
+
+    /* =========================================================
+       MUSIK LATAR HALAMAN UTAMA (BOUNCY MARIMBA & MUSIC BOX THEME)
+       ========================================================= */
+    let audioCtx = null;
+    let bgmInterval = null;
+    let bgmStep = 0;
+    let audioUnlocked = false;
+
+    const PLAYGROUND_BGM = [
+      { m: 783.99, h: 493.88, b: 196.00, p: 1 },
+      { m: 987.77, h: 0,      b: 0,      p: 0 },
+      { m: 1174.66,h: 587.33, b: 293.66, p: 2 },
+      { m: 987.77, h: 0,      b: 0,      p: 0 },
+      { m: 1318.51,h: 659.25, b: 196.00, p: 1 },
+      { m: 1174.66,h: 0,      b: 0,      p: 0 },
+      { m: 987.77, h: 493.88, b: 293.66, p: 2 },
+      { m: 783.99, h: 0,      b: 0,      p: 0 },
+      { m: 1046.50,h: 659.25, b: 261.63, p: 1 },
+      { m: 1318.51,h: 0,      b: 0,      p: 0 },
+      { m: 1567.98,h: 783.99, b: 329.63, p: 2 },
+      { m: 1318.51,h: 0,      b: 0,      p: 0 },
+      { m: 1174.66,h: 587.33, b: 196.00, p: 1 },
+      { m: 987.77, h: 0,      b: 0,      p: 0 },
+      { m: 783.99, h: 493.88, b: 246.94, p: 2 },
+      { m: 0,      h: 0,      b: 0,      p: 0 },
+      { m: 880.00, h: 523.25, b: 220.00, p: 1 },
+      { m: 1046.50,h: 0,      b: 0,      p: 0 },
+      { m: 1318.51,h: 659.25, b: 329.63, p: 2 },
+      { m: 1174.66,h: 0,      b: 0,      p: 0 },
+      { m: 1174.66,h: 587.33, b: 293.66, p: 1 },
+      { m: 987.77, h: 0,      b: 0,      p: 0 },
+      { m: 880.00, h: 523.25, b: 220.00, p: 2 },
+      { m: 987.77, h: 0,      b: 0,      p: 0 },
+      { m: 1046.50,h: 659.25, b: 261.63, p: 1 },
+      { m: 1174.66,h: 0,      b: 0,      p: 0 },
+      { m: 1567.98,h: 783.99, b: 196.00, p: 2 },
+      { m: 1318.51,h: 0,      b: 0,      p: 0 },
+      { m: 1174.66,h: 587.33, b: 293.66, p: 1 },
+      { m: 987.77, h: 0,      b: 0,      p: 0 },
+      { m: 783.99, h: 493.88, b: 196.00, p: 2 },
+      { m: 0,      h: 0,      b: 0,      p: 0 }
+    ];
+
+    function playBouncyStep(step) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      if (step.m > 0) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(step.m, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.085, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+      if (step.h > 0) {
+        const oscH = audioCtx.createOscillator();
+        const gainH = audioCtx.createGain();
+        oscH.type = 'triangle';
+        oscH.frequency.setValueAtTime(step.h, now);
+        gainH.gain.setValueAtTime(0.032, now);
+        gainH.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        oscH.connect(gainH);
+        gainH.connect(audioCtx.destination);
+        oscH.start(now);
+        oscH.stop(now + 0.23);
+      }
+      if (step.b > 0) {
+        const oscB = audioCtx.createOscillator();
+        const gainB = audioCtx.createGain();
+        oscB.type = 'triangle';
+        oscB.frequency.setValueAtTime(step.b, now);
+        oscB.frequency.exponentialRampToValueAtTime(step.b * 0.98, now + 0.16);
+        gainB.gain.setValueAtTime(0.055, now);
+        gainB.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        oscB.connect(gainB);
+        gainB.connect(audioCtx.destination);
+        oscB.start(now);
+        oscB.stop(now + 0.19);
+      }
+      if (step.p > 0) {
+        const oscP = audioCtx.createOscillator();
+        const gainP = audioCtx.createGain();
+        oscP.type = 'sine';
+        oscP.frequency.setValueAtTime(step.p === 1 ? 180 : 320, now);
+        oscP.frequency.exponentialRampToValueAtTime(60, now + 0.045);
+        gainP.gain.setValueAtTime(0.025, now);
+        gainP.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        oscP.connect(gainP);
+        gainP.connect(audioCtx.destination);
+        oscP.start(now);
+        oscP.stop(now + 0.055);
+      }
+    }
+
+    function startMenuMusic() {
+      if (!soundEnabled || currentScreenId !== 'screen-home' || bgmInterval) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        bgmInterval = setInterval(() => {
+          if (!soundEnabled || currentScreenId !== 'screen-home') {
+            stopMenuMusic();
+            return;
+          }
+          try {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const step = PLAYGROUND_BGM[bgmStep % PLAYGROUND_BGM.length];
+            bgmStep++;
+            playBouncyStep(step);
+          } catch (err) {}
+        }, 190);
+      } catch (e) {}
+    }
+
+    function stopMenuMusic() {
+      if (bgmInterval) {
+        clearInterval(bgmInterval);
+        bgmInterval = null;
+      }
+    }
+
+    /* Unlock audio tanpa memutus buffering MP3 */
+    function unlockAllAudio() {
+      if (!audioUnlocked) {
+        audioUnlocked = true;
+        FRUITS.forEach(f => {
+          const el = document.getElementById('aud-' + f.name.toLowerCase());
+          if (el) el.volume = 1.0;
+        });
+      }
+      if (currentScreenId === 'screen-home' && soundEnabled) {
+        startMenuMusic();
+      }
+    }
+    document.addEventListener('pointerdown', unlockAllAudio, { once: true });
+
+    const appContainer = document.getElementById('app-container');
+    const screens = document.querySelectorAll('.screen');
+
+    function stopAllFruitAudios() {
+      FRUITS.forEach(f => {
+        const el = document.getElementById('aud-' + f.name.toLowerCase());
+        if (el) {
+          try {
+            el.pause();
+            el.currentTime = 0;
+          } catch (e) {}
+        }
+      });
+    }
+
+    function speakWithTTS(word) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(word.toLowerCase());
+        u.lang = 'en-US';
+        u.rate = 0.9;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    /* Putar file MP3 dari tag <audio> HTML5 + fallback TTS Android jika MP3 gagal */
+    function speakEnglish(text) {
+      if (!soundEnabled) return;
+      const upper = String(text).toUpperCase();
+      const matchedFruit = FRUITS.find(f => upper.includes(f.name));
+      if (!matchedFruit) return;
+
+      stopAllFruitAudios();
+      const audioEl = document.getElementById('aud-' + matchedFruit.name.toLowerCase());
+
+      if (audioEl) {
+        audioEl.currentTime = 0;
+        const p = audioEl.play();
+        if (p !== undefined) {
+          p.catch(() => {
+            speakWithTTS(matchedFruit.name);
+          });
+        }
+      } else {
+        speakWithTTS(matchedFruit.name);
+      }
+    }
+
+    function triggerShake() {
+      appContainer.classList.remove('shake');
+      void appContainer.offsetWidth;
+      appContainer.classList.add('shake');
+    }
+
+    /* =========================================================
+       NAVIGASI LAYAR & TOMBOL BACK HP (TIDAK LANGSUNG NUTUP APK)
+       ========================================================= */
+    function showScreen(id, pushHistory = true) {
+      currentScreenId = id;
+      screens.forEach(s => s.classList.remove('active'));
+      const targetScreen = document.getElementById(id);
+      if (targetScreen) targetScreen.classList.add('active');
+
+      if (id === 'screen-home') {
+        startMenuMusic();
+      } else {
+        stopMenuMusic();
+      }
+
+      if (pushHistory && history.state?.screen !== id) {
+        history.pushState({ screen: id }, '', '#' + id);
+      }
+    }
+
+    history.replaceState({ screen: 'screen-home' }, '', '#screen-home');
+
+    window.addEventListener('popstate', () => {
+      const helpModal = document.getElementById('modal-help');
+      const aboutModal = document.getElementById('modal-about');
+      if (!helpModal.classList.contains('hidden')) {
+        helpModal.classList.add('hidden');
+        history.pushState({ screen: currentScreenId }, '', '#' + currentScreenId);
+        return;
+      }
+      if (!aboutModal.classList.contains('hidden')) {
+        aboutModal.classList.add('hidden');
+        history.pushState({ screen: currentScreenId }, '', '#' + currentScreenId);
+        return;
+      }
+
+      if (currentScreenId !== 'screen-home') {
+        stopAllGames();
+        showScreen('screen-home', false);
+        history.pushState({ screen: 'screen-home' }, '', '#screen-home');
+      } else {
+        const exitConfirm = confirm('Keluar dari aplikasi EduFruit?');
+        if (!exitConfirm) {
+          history.pushState({ screen: 'screen-home' }, '', '#screen-home');
+        }
+      }
+    });
+
+    function stopAllGames() {
+      stopCatchGame();
+      stopPopGame();
+      stopMemoryGame();
+    }
+
+    document.getElementById('btn-sound').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled && currentScreenId === 'screen-home') {
+        startMenuMusic();
+      } else {
+        stopMenuMusic();
+        stopAllFruitAudios();
+      }
+    });
+
+    document.getElementById('btn-help').addEventListener('click', () => {
+      document.getElementById('modal-help').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-help').addEventListener('click', () => {
+      document.getElementById('modal-help').classList.add('hidden');
+    });
+
+    document.getElementById('btn-about').addEventListener('click', () => {
+      document.getElementById('modal-about').classList.remove('hidden');
+    });
+    document.getElementById('badge-creator').addEventListener('click', () => {
+      document.getElementById('modal-about').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-about').addEventListener('click', () => {
+      document.getElementById('modal-about').classList.add('hidden');
+    });
+
+    document.querySelectorAll('.btn-back').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopAllGames();
+        showScreen(btn.dataset.target);
+      });
+    });
+
+    document.getElementById('btn-learn').addEventListener('click', () => {
+      const grid = document.getElementById('fruit-cards-grid');
+      grid.innerHTML = '';
+      FRUITS.forEach(f => {
+        const card = document.createElement('div');
+        card.className = 'fruit-card';
+        card.innerHTML = `<div class="emoji">${f.emoji}</div><div class="name">${f.name}</div>`;
+        card.addEventListener('click', () => speakEnglish(f.name));
+        grid.appendChild(card);
+      });
+      showScreen('screen-learn');
+    });
+
+    document.getElementById('open-catch').addEventListener('click', startCatchGame);
+    document.getElementById('open-pop').addEventListener('click', startPopGame);
+    document.getElementById('open-spell').addEventListener('click', startSpellGame);
+    document.getElementById('open-memory').addEventListener('click', startMemoryGame);
+
+    document.getElementById('btn-replay').addEventListener('click', () => {
+      if (activeGameType === 'catch') startCatchGame();
+      else if (activeGameType === 'pop') startPopGame();
+      else if (activeGameType === 'spell') startSpellGame();
+      else if (activeGameType === 'memory') startMemoryGame();
+    });
+
+    function showGameOver(finalScoreValue, title = 'Great Job! 🎉', maxScore = null) {
+      stopAllGames();
+      document.getElementById('gameover-title').textContent = title;
+      document.getElementById('final-score').textContent = maxScore ? `${finalScoreValue} / ${maxScore}` : finalScoreValue;
+      let stars = '⭐';
+      if (maxScore === 100) {
+        stars = finalScoreValue >= 80 ? '⭐⭐⭐' : finalScoreValue >= 50 ? '⭐⭐' : '⭐';
+      } else {
+        stars = finalScoreValue >= 100 ? '⭐⭐⭐' : finalScoreValue >= 40 ? '⭐⭐' : '⭐';
+      }
+      document.getElementById('star-rating').textContent = stars;
+      showScreen('screen-gameover');
+    }
+
+    /* GAME 1: FRUIT CATCH (ENDLESS) */
+    let catchScore = 0, catchLives = 3, catchTarget = FRUITS[0];
+    let catchPlaying = false, catchPaused = false;
+    let catchSpawnTimer = null, catchAnimId = null, catchItems = [];
+
+    const catchArea = document.getElementById('catch-area');
+    const basket = document.getElementById('basket');
+    const catchFeedback = document.getElementById('catch-feedback');
+
+    document.getElementById('btn-repeat-catch').addEventListener('click', () => speakEnglish(catchTarget.name));
+    document.getElementById('btn-pause-catch').addEventListener('click', (e) => {
+      catchPaused = !catchPaused;
+      e.target.textContent = catchPaused ? '▶️' : '⏸️';
+    });
+
+    function moveBasketByPointer(clientX, clientY) {
+      if (!catchPlaying || catchPaused) return;
+      const rect = catchArea.getBoundingClientRect();
+      const isPortraitRotated = window.innerHeight > window.innerWidth;
+      let relativeX = isPortraitRotated ? (clientY - rect.top) : (clientX - rect.left);
+      const areaW = catchArea.offsetWidth || 800;
+      const half = (basket.offsetWidth || 60) / 2;
+      const clampedX = Math.max(half, Math.min(areaW - half, relativeX));
+      basket.style.left = `${clampedX}px`;
+    }
+
+    catchArea.addEventListener('mousemove', (e) => moveBasketByPointer(e.clientX, e.clientY));
+    catchArea.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches[0]) moveBasketByPointer(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    catchArea.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (e.touches && e.touches[0]) moveBasketByPointer(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+
+    function pickNextCatchTarget() {
+      let next;
+      do {
+        next = FRUITS[Math.floor(Math.random() * FRUITS.length)];
+      } while (next.name === catchTarget.name);
+      catchTarget = next;
+      document.getElementById('catch-target-name').textContent = catchTarget.name;
+      document.getElementById('catch-target-emoji').textContent = catchTarget.emoji;
+      speakEnglish(catchTarget.name);
+    }
+
+    function showCatchFeedback(text, type) {
+      catchFeedback.textContent = text;
+      catchFeedback.className = `floating-feedback show ${type}`;
+      clearTimeout(catchFeedback.t);
+      catchFeedback.t = setTimeout(() => catchFeedback.classList.remove('show'), 900);
+    }
+
+    function spawnCatchItem() {
+      if (!catchPlaying || catchPaused) return;
+      const areaW = catchArea.offsetWidth || appContainer.offsetWidth || 800;
+      const r = Math.random();
+      const data = r < 0.22 ? BOMB_ITEM : r < 0.62 ? catchTarget : FRUITS[Math.floor(Math.random() * FRUITS.length)];
+      const el = document.createElement('div');
+      el.className = 'falling-item';
+      el.textContent = data.emoji;
+      const x = Math.max(20, Math.random() * Math.max(100, areaW - 60));
+      el.style.left = `${x}px`;
+      el.style.top = `-45px`;
+      catchArea.appendChild(el);
+      catchItems.push({ el, data, x, y: -45, speed: 2.4 + Math.random() * 1.2 });
+    }
+
+    function startCatchGame() {
+      stopAllGames();
+      activeGameType = 'catch';
+      catchScore = 0;
+      catchLives = 3;
+      catchPlaying = true;
+      catchPaused = false;
+      document.getElementById('btn-pause-catch').textContent = '⏸️';
+      updateCatchHUD();
+      clearCatchItems();
+      showScreen('screen-catch');
+
+      basket.style.left = '50%';
+      pickNextCatchTarget();
+
+      setTimeout(() => { if (catchPlaying) spawnCatchItem(); }, 250);
+      catchSpawnTimer = setInterval(spawnCatchItem, 1350);
+      catchAnimId = requestAnimationFrame(loopCatchGame);
+    }
+
+    function stopCatchGame() {
+      catchPlaying = false;
+      clearInterval(catchSpawnTimer);
+      cancelAnimationFrame(catchAnimId);
+      clearCatchItems();
+    }
+
+    function clearCatchItems() {
+      catchItems.forEach(i => i.el.remove());
+      catchItems = [];
+    }
+
+    function updateCatchHUD() {
+      document.getElementById('catch-score').textContent = catchScore;
+      document.getElementById('catch-lives').textContent = '❤️'.repeat(Math.max(0, catchLives));
+    }
+
+    function loopCatchGame() {
+      if (!catchPlaying) return;
+      if (!catchPaused) {
+        const areaH = catchArea.offsetHeight || 300;
+        const basketLeft = basket.offsetLeft - (basket.offsetWidth || 60) / 2;
+        const basketRight = basketLeft + (basket.offsetWidth || 60);
+        const basketTop = basket.offsetTop || (areaH - 70);
+        const basketBottom = basketTop + (basket.offsetHeight || 60);
+
+        for (let i = catchItems.length - 1; i >= 0; i--) {
+          const item = catchItems[i];
+          item.y += item.speed;
+          item.el.style.top = `${item.y}px`;
+
+          const itemLeft = item.x;
+          const itemRight = item.x + 40;
+          const itemTop = item.y;
+          const itemBottom = item.y + 40;
+
+          const hit = itemBottom >= basketTop + 10 &&
+                      itemTop <= basketBottom &&
+                      itemRight >= basketLeft + 6 &&
+                      itemLeft <= basketRight - 6;
+
+          if (hit) {
+            if (item.data.isBomb) {
+              catchScore = Math.max(0, catchScore - 25);
+              catchLives--;
+              triggerShake();
+              showCatchFeedback('💥 BOOM! -25', 'bad');
+            } else if (item.data.name === catchTarget.name) {
+              catchScore += 20;
+              showCatchFeedback(`✅ ${item.data.name}! +20`, 'good');
+              pickNextCatchTarget();
+            } else {
+              catchScore = Math.max(0, catchScore - 10);
+              triggerShake();
+              showCatchFeedback(`❌ ${item.data.name}! -10`, 'bad');
+              speakEnglish(catchTarget.name);
+            }
+            updateCatchHUD();
+            item.el.remove();
+            catchItems.splice(i, 1);
+            if (catchLives <= 0) { showGameOver(catchScore); return; }
+            continue;
+          }
+
+          if (item.y > areaH) {
+            if (!item.data.isBomb && item.data.name === catchTarget.name) {
+              catchLives--;
+              updateCatchHUD();
+              if (catchLives <= 0) { showGameOver(catchScore); return; }
+            }
+            item.el.remove();
+            catchItems.splice(i, 1);
+          }
+        }
+      }
+      catchAnimId = requestAnimationFrame(loopCatchGame);
+    }
+
+    /* GAME 2: FRUIT POP (ENDLESS) */
+    let popScore = 0, popLives = 3, popTarget = FRUITS[0];
+    let popPlaying = false, popSpawnTimer = null, popAnimId = null, popBalloons = [];
+
+    const popArea = document.getElementById('pop-area');
+    const popFeedback = document.getElementById('pop-feedback');
+
+    document.getElementById('btn-repeat-pop').addEventListener('click', () => speakEnglish(popTarget.name));
+
+    function pickNextPopTarget() {
+      let next;
+      do {
+        next = FRUITS[Math.floor(Math.random() * FRUITS.length)];
+      } while (next.name === popTarget.name);
+      popTarget = next;
+      document.getElementById('pop-target-word').textContent = popTarget.name;
+      speakEnglish(popTarget.name);
+    }
+
+    function showPopFeedback(text, type) {
+      popFeedback.textContent = text;
+      popFeedback.className = `floating-feedback show ${type}`;
+      clearTimeout(popFeedback.t);
+      popFeedback.t = setTimeout(() => popFeedback.classList.remove('show'), 850);
+    }
+
+    function spawnBalloon() {
+      if (!popPlaying) return;
+      const areaW = popArea.offsetWidth || 800;
+      const areaH = popArea.offsetHeight || 300;
+      const isTarget = Math.random() < 0.45;
+      const data = isTarget ? popTarget : FRUITS[Math.floor(Math.random() * FRUITS.length)];
+      const el = document.createElement('div');
+      el.className = 'balloon-item';
+      el.textContent = data.emoji;
+      el.style.background = BALLOON_COLORS[Math.floor(Math.random() * BALLOON_COLORS.length)];
+      const x = Math.max(20, Math.random() * Math.max(120, areaW - 95));
+      const startY = areaH + 10;
+      el.style.left = `${x}px`;
+      el.style.top = `${startY}px`;
+
+      const balloonObj = { el, data, y: startY, speed: 1.7 + Math.random() * 1.1 };
+      const popHandler = (e) => {
+        e.stopPropagation();
+        if (!popPlaying) return;
+        if (data.name === popTarget.name) {
+          popScore += 15;
+          showPopFeedback(`🎈 POP! ${data.name} +15`, 'good');
+          pickNextPopTarget();
+        } else {
+          popScore = Math.max(0, popScore - 5);
+          popLives--;
+          triggerShake();
+          showPopFeedback(`❌ That is ${data.name}!`, 'bad');
+          speakEnglish(popTarget.name);
+        }
+        updatePopHUD();
+        el.remove();
+        popBalloons = popBalloons.filter(b => b !== balloonObj);
+        if (popLives <= 0) showGameOver(popScore);
+      };
+
+      el.addEventListener('pointerdown', popHandler);
+      popArea.appendChild(el);
+      popBalloons.push(balloonObj);
+    }
+
+    function startPopGame() {
+      stopAllGames();
+      activeGameType = 'pop';
+      popScore = 0;
+      popLives = 3;
+      popPlaying = true;
+      updatePopHUD();
+      clearPopBalloons();
+      showScreen('screen-pop');
+      pickNextPopTarget();
+
+      setTimeout(() => { if (popPlaying) spawnBalloon(); }, 250);
+      popSpawnTimer = setInterval(spawnBalloon, 1200);
+      popAnimId = requestAnimationFrame(loopPopGame);
+    }
+
+    function stopPopGame() {
+      popPlaying = false;
+      clearInterval(popSpawnTimer);
+      cancelAnimationFrame(popAnimId);
+      clearPopBalloons();
+    }
+
+    function clearPopBalloons() {
+      popBalloons.forEach(b => b.el.remove());
+      popBalloons = [];
+    }
+
+    function updatePopHUD() {
+      document.getElementById('pop-score').textContent = popScore;
+      document.getElementById('pop-lives').textContent = '❤️'.repeat(Math.max(0, popLives));
+    }
+
+    function loopPopGame() {
+      if (!popPlaying) return;
+      for (let i = popBalloons.length - 1; i >= 0; i--) {
+        const b = popBalloons[i];
+        b.y -= b.speed;
+        b.el.style.top = `${b.y}px`;
+        if (b.y < -100) {
+          b.el.remove();
+          popBalloons.splice(i, 1);
+        }
+      }
+      popAnimId = requestAnimationFrame(loopPopGame);
+    }
+
+    /* GAME 3: FRUIT SPELL (SKOR MAKSIMAL 100) */
+    let spellScore = 0, spellIndex = 0, spellOrder = [], currentGuess = [];
+
+    function startSpellGame() {
+      stopAllGames();
+      activeGameType = 'spell';
+      spellScore = 0;
+      spellIndex = 0;
+      spellOrder = [...FRUITS].sort(() => Math.random() - 0.5);
+      document.getElementById('spell-score').textContent = spellScore;
+      showScreen('screen-spell');
+      loadSpellRound();
+    }
+
+    function loadSpellRound() {
+      if (spellIndex >= spellOrder.length) {
+        const finalSpellScore = Math.min(100, spellScore);
+        showGameOver(finalSpellScore, 'Spelling Master! 🏆', 100);
+        return;
+      }
+      const fruit = spellOrder[spellIndex];
+      currentGuess = [];
+      document.getElementById('spell-emoji').textContent = fruit.emoji;
+      speakEnglish(fruit.name);
+
+      const slotsEl = document.getElementById('spell-slots');
+      const lettersEl = document.getElementById('spell-letters');
+      slotsEl.innerHTML = '';
+      lettersEl.innerHTML = '';
+
+      for (let i = 0; i < fruit.name.length; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'letter-slot';
+        slotsEl.appendChild(slot);
+      }
+
+      const scrambled = fruit.name.split('').sort(() => Math.random() - 0.5);
+      scrambled.forEach((char) => {
+        const btn = document.createElement('button');
+        btn.className = 'letter-tile';
+        btn.textContent = char;
+        btn.addEventListener('click', () => {
+          if (currentGuess.length >= fruit.name.length) return;
+          btn.disabled = true;
+          currentGuess.push(char);
+          const slots = slotsEl.querySelectorAll('.letter-slot');
+          slots[currentGuess.length - 1].textContent = char;
+          slots[currentGuess.length - 1].classList.add('filled');
+
+          if (currentGuess.length === fruit.name.length) {
+            const word = currentGuess.join('');
+            if (word === fruit.name) {
+              // 6 buah -> 16 x 5 + 20 = tepat 100
+              spellScore = (spellIndex === spellOrder.length - 1) ? 100 : spellScore + 16;
+              document.getElementById('spell-score').textContent = spellScore;
+              speakEnglish(fruit.name);
+              setTimeout(() => {
+                spellIndex++;
+                loadSpellRound();
+              }, 1100);
+            } else {
+              triggerShake();
+              setTimeout(loadSpellRound, 800);
+            }
+          }
+        });
+        lettersEl.appendChild(btn);
+      });
+    }
+
+    document.getElementById('btn-spell-hint').addEventListener('click', () => {
+      if (spellOrder[spellIndex]) speakEnglish(spellOrder[spellIndex].name);
+    });
+    document.getElementById('btn-spell-clear').addEventListener('click', loadSpellRound);
+
+    /* GAME 4: MEMORY MATCH (TIMER +5s / -3s, SKOR MAKSIMAL 100) */
+    let flippedCards = [], matchedPairs = 0, memoryLock = false;
+    let memoryTimeLeft = 30, memoryTimerInterval = null, memoryPlaying = false;
+    const memoryFeedback = document.getElementById('memory-feedback');
+
+    function showMemoryFeedback(text, type) {
+      memoryFeedback.textContent = text;
+      memoryFeedback.className = `floating-feedback show ${type}`;
+      clearTimeout(memoryFeedback.t);
+      memoryFeedback.t = setTimeout(() => memoryFeedback.classList.remove('show'), 750);
+    }
+
+    function updateMemoryTimerDisplay() {
+      const timerEl = document.getElementById('memory-timer');
+      const timerBox = document.getElementById('memory-timer-box');
+      timerEl.textContent = Math.max(0, memoryTimeLeft);
+      if (memoryTimeLeft <= 8) timerBox.classList.add('timer-danger');
+      else timerBox.classList.remove('timer-danger');
+    }
+
+    function stopMemoryGame() {
+      memoryPlaying = false;
+      if (memoryTimerInterval) {
+        clearInterval(memoryTimerInterval);
+        memoryTimerInterval = null;
+      }
+    }
+
+    function startMemoryGame() {
+      stopAllGames();
+      activeGameType = 'memory';
+      flippedCards = [];
+      matchedPairs = 0;
+      memoryLock = false;
+      memoryTimeLeft = 30;
+      memoryPlaying = true;
+
+      document.getElementById('memory-pairs').textContent = '0';
+      updateMemoryTimerDisplay();
+      showScreen('screen-memory');
+
+      memoryTimerInterval = setInterval(() => {
+        if (!memoryPlaying) return;
+        memoryTimeLeft--;
+        updateMemoryTimerDisplay();
+        if (memoryTimeLeft <= 0) {
+          stopMemoryGame();
+          const partialScore = Math.round((matchedPairs / FRUITS.length) * 100);
+          showGameOver(partialScore, "Time's Up! ⏰", 100);
+        }
+      }, 1000);
+
+      const deck = [];
+      FRUITS.forEach(f => {
+        deck.push({ pairId: f.name, display: f.emoji, isEmoji: true });
+        deck.push({ pairId: f.name, display: f.name, isEmoji: false });
+      });
+      deck.sort(() => Math.random() - 0.5);
+
+      const grid = document.getElementById('memory-grid');
+      grid.innerHTML = '';
+
+      deck.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'mem-card';
+        card.textContent = '❓';
+
+        card.addEventListener('click', () => {
+          if (!memoryPlaying || memoryLock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+          card.classList.add('flipped');
+          if (item.isEmoji) card.classList.add('is-emoji');
+          card.textContent = item.display;
+          speakEnglish(item.pairId);
+
+          flippedCards.push({ card, item });
+
+          if (flippedCards.length === 2) {
+            memoryLock = true;
+            const [first, second] = flippedCards;
+            if (first.item.pairId === second.item.pairId) {
+              first.card.classList.add('matched');
+              second.card.classList.add('matched');
+              matchedPairs++;
+              document.getElementById('memory-pairs').textContent = matchedPairs;
+
+              memoryTimeLeft += 5;
+              updateMemoryTimerDisplay();
+              showMemoryFeedback('✅ Match! +5s', 'good');
+
+              flippedCards = [];
+              memoryLock = false;
+              if (matchedPairs === FRUITS.length) {
+                stopMemoryGame();
+                setTimeout(() => showGameOver(100, 'Memory Champion! 🧠', 100), 800);
+              }
+            } else {
+              memoryTimeLeft = Math.max(0, memoryTimeLeft - 3);
+              updateMemoryTimerDisplay();
+              triggerShake();
+              showMemoryFeedback('❌ Wrong! -3s', 'bad');
+
+              if (memoryTimeLeft <= 0) {
+                stopMemoryGame();
+                const partialScore = Math.round((matchedPairs / FRUITS.length) * 100);
+                setTimeout(() => showGameOver(partialScore, "Time's Up! ⏰", 100), 600);
+                return;
+              }
+
+              setTimeout(() => {
+                first.card.classList.remove('flipped', 'is-emoji');
+                second.card.classList.remove('flipped', 'is-emoji');
+                first.card.textContent = '❓';
+                second.card.textContent = '❓';
+                flippedCards = [];
+                memoryLock = false;
+              }, 850);
+            }
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>

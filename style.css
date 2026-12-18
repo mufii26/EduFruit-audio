@@ -1,0 +1,136 @@
+/* Penyesuaian Pas 1 Layar HP Landscape */
+@media screen and (max-height: 480px) and (orientation: landscape) {
+  .screen {
+    padding: 6px 14px !important;
+    justify-content: space-evenly !important;
+  }
+
+  .top-bar {
+    top: 8px !important;
+    right: 12px !important;
+    gap: 6px !important;
+  }
+
+  .icon-btn {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 1rem !important;
+  }
+
+  .sun-mascot {
+    top: 6px !important;
+    left: 10px !important;
+    font-size: 2.5rem !important;
+  }
+
+  /* Header Judul EduFruit */
+  .hero-header {
+    margin-bottom: 4px !important;
+  }
+  .bouncing-fruits {
+    font-size: 1.4rem !important;
+    margin-bottom: -6px !important;
+    gap: 8px !important;
+  }
+  .wood-sign {
+    padding: 6px 26px !important;
+    border-radius: 20px !important;
+    border-width: 3px !important;
+    box-shadow: 0 4px 0 #d97706 !important;
+  }
+  .game-title {
+    font-size: 2rem !important;
+  }
+  .subtitle {
+    font-size: 0.8rem !important;
+    margin-top: 2px !important;
+  }
+
+  /* 4 Kartu Game Sejajar Pas */
+  .game-hub-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+    max-width: 96% !important;
+    gap: 8px !important;
+    margin-bottom: 4px !important;
+  }
+  .hub-card {
+    padding: 8px 6px !important;
+    border-radius: 16px !important;
+    border-width: 3px !important;
+  }
+  .card-red { box-shadow: 0 4px 0 #c92a2e !important; }
+  .card-blue { box-shadow: 0 4px 0 #115885 !important; }
+  .card-yellow { box-shadow: 0 4px 0 #c77708 !important; }
+  .card-green { box-shadow: 0 4px 0 #5e8f13 !important; }
+
+  .hub-icon {
+    font-size: 1.9rem !important;
+    margin-bottom: 2px !important;
+  }
+  .hub-card h3 {
+    font-size: 0.95rem !important;
+    margin-bottom: 2px !important;
+  }
+  .hub-card p {
+    font-size: 0.68rem !important;
+    line-height: 1.15 !important;
+    margin-bottom: 4px !important;
+  }
+  .hub-tag {
+    font-size: 0.62rem !important;
+    padding: 2px 8px !important;
+  }
+
+  /* Tombol Fruit Dictionary di Bawah */
+  .btn-dictionary {
+    padding: 6px 18px !important;
+    font-size: 0.85rem !important;
+    box-shadow: 0 4px 0 #5a189a !important;
+  }
+
+  /* Penyesuaian Mini-Game & Kamus agar tidak terpotong */
+  .header-nav {
+    top: 8px !important;
+  }
+  .header-nav h2 {
+    font-size: 1.3rem !important;
+  }
+  .cards-grid {
+    margin-top: 36px !important;
+    gap: 8px !important;
+  }
+  .fruit-card {
+    padding: 8px !important;
+  }
+  .fruit-card .emoji {
+    font-size: 2.1rem !important;
+  }
+  .fruit-card .name {
+    font-size: 1rem !important;
+  }
+  .spell-board {
+    margin-top: 34px !important;
+    padding: 10px 18px !important;
+    gap: 8px !important;
+  }
+  .spell-emoji {
+    font-size: 3.2rem !important;
+  }
+  .letter-slot, .letter-tile {
+    width: 36px !important;
+    height: 40px !important;
+    font-size: 1.2rem !important;
+  }
+  .memory-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+    margin-top: 36px !important;
+    gap: 8px !important;
+  }
+  .mem-card {
+    height: 58px !important;
+    font-size: 1.6rem !important;
+  }
+  .mem-card.flipped.is-emoji {
+    font-size: 2rem !important;
+  }
+}
